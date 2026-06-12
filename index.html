@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>PaceBeep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel2: #1f2937;
+      --text: #f9fafb;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, var(--bg) 45%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .app {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -.02em;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .card {
+      background: rgba(17, 24, 39, .86);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+    }
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+    input, select, button {
+      font: inherit;
+    }
+    input, select {
+      width: 100%;
+      background: rgba(15, 23, 42, .9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      outline: none;
+      font-size: 18px;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 16px;
+      color: white;
+      background: var(--panel2);
+      cursor: pointer;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    button:active { transform: translateY(1px) scale(.995); }
+    .preset { background: rgba(56, 189, 248, .14); color: #e0f2fe; border: 1px solid rgba(56,189,248,.25); }
+    .primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 18px;
+      font-size: 22px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+    }
+    .secondary { background: rgba(255,255,255,.09); color: var(--muted); }
+    .danger { background: rgba(239, 68, 68, .18); color: #fecaca; border: 1px solid rgba(239,68,68,.3); }
+    .hidden { display: none !important; }
+    .runHeader {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 94px;
+    }
+    .metric .k { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .metric .v { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+    .metric.big { grid-column: span 2; text-align: center; }
+    .metric.big .v { font-size: 42px; }
+    .status {
+      text-align: center;
+      font-size: 18px;
+      color: var(--muted);
+      min-height: 28px;
+      margin: 10px 0 12px;
+    }
+    .countdown {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2,6,23,.86);
+      z-index: 20;
+      font-size: 96px;
+      font-weight: 900;
+      letter-spacing: -.06em;
+    }
+    .paceBtns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .paceBtns button { padding: 13px 8px; font-size: 14px; background: rgba(255,255,255,.1); }
+    .resetBtn {
+      width: 100%;
+      min-height: 168px;
+      background: linear-gradient(135deg, #1e40af, #0369a1);
+      border: 2px solid rgba(255,255,255,.18);
+      font-size: 28px;
+      line-height: 1.15;
+      position: relative;
+      overflow: hidden;
+    }
+    .resetBtn .hint { display: block; font-size: 14px; color: rgba(255,255,255,.8); margin-top: 8px; font-weight: 500; }
+    .resetProgress {
+      position: absolute;
+      left: 0; bottom: 0; height: 8px; width: 0%;
+      background: var(--good);
+      transition: width .05s linear;
+    }
+    .bottomActions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+    .small { font-size: 13px; color: var(--muted); }
+    .toggleRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 420px) {
+      .app { padding: 14px 10px 22px; }
+      .grid { grid-template-columns: 1fr; }
+      .runHeader { grid-template-columns: 1fr 1fr; }
+      .metric .v { font-size: 26px; }
+      .metric.big .v { font-size: 34px; }
+      .resetBtn { min-height: 150px; font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <h1>PaceBeep</h1>
+      <div id="wakeStatus" class="pill">Ecran activ: —</div>
+    </div>
+
+    <section id="setupScreen" class="card">
+      <div class="grid">
+        <div>
+          <label for="paceInput">Pace țintă, min:sec/km</label>
+          <input id="paceInput" inputmode="numeric" value="4:00" placeholder="4:00" />
+        </div>
+        <div>
+          <label for="distanceInput">Distanță buclă, metri</label>
+          <input id="distanceInput" inputmode="numeric" type="number" min="1000" step="1" value="1016" />
+        </div>
+      </div>
+
+      <div class="toggleRow">
+        <div>
+          <label for="modeSelect">Mod</label>
+          <select id="modeSelect">
+            <option value="manual">Reset manual la start</option>
+            <option value="auto">Buclă automată</option>
+          </select>
+        </div>
+        <div>
+          <label for="vibrationSelect">Vibrație</label>
+          <select id="vibrationSelect">
+            <option value="on">Pornită</option>
+            <option value="off">Oprită</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="presets" aria-label="Presetări pace">
+        <button class="preset" data-pace="5:30">Easy 5:30</button>
+        <button class="preset" data-pace="4:15">Marathon 4:15</button>
+        <button class="preset" data-pace="4:00">Threshold 4:00</button>
+        <button class="preset" data-pace="3:45">Intervals 3:45</button>
+      </div>
+
+      <button id="startBtn" class="primary">Start</button>
+      <p class="note">Pentru testare: deschide pagina pe telefon, setează pace-ul și apasă Start. Aplicația nu folosește GPS; beepurile se calculează strict după timp.</p>
+    </section>
+
+    <section id="runScreen" class="card hidden">
+      <div class="runHeader">
+        <div class="metric">
+          <div class="k">Pace</div>
+          <div id="paceDisplay" class="v">4:00</div>
+        </div>
+        <div class="metric">
+          <div class="k">Tur</div>
+          <div id="lapDisplay" class="v">1</div>
+        </div>
+        <div class="metric big">
+          <div class="k">Ultimul tur</div>
+          <div id="lastLapDisplay" class="v">—</div>
+          <div id="diffDisplay" class="small">Diferență: —</div>
+        </div>
+      </div>
+
+      <div id="statusText" class="status">Pregătit</div>
+
+      <div class="paceBtns">
+        <button data-adjust="-10">-10s</button>
+        <button data-adjust="-5">-5s</button>
+        <button data-adjust="5">+5s</button>
+        <button data-adjust="10">+10s</button>
+      </div>
+
+      <button id="resetBtn" class="resetBtn">
+        Ține apăsat<br>pentru reset tur
+        <span class="hint">apăsare lungă 1,2 secunde</span>
+        <span id="resetProgress" class="resetProgress"></span>
+      </button>
+
+      <div class="bottomActions">
+        <button id="stopBtn" class="danger">Stop</button>
+        <button id="backBtn" class="secondary">Setări</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="countdown" class="countdown hidden">3</div>
+
+  <script>
+    const els = {
+      setup: document.getElementById('setupScreen'),
+      run: document.getElementById('runScreen'),
+      paceInput: document.getElementById('paceInput'),
+      distanceInput: document.getElementById('distanceInput'),
+      modeSelect: document.getElementById('modeSelect'),
+      vibrationSelect: document.getElementById('vibrationSelect'),
+      startBtn: document.getElementById('startBtn'),
+      countdown: document.getElementById('countdown'),
+      wakeStatus: document.getElementById('wakeStatus'),
+      paceDisplay: document.getElementById('paceDisplay'),
+      lapDisplay: document.getElementById('lapDisplay'),
+      lastLapDisplay: document.getElementById('lastLapDisplay'),
+      diffDisplay: document.getElementById('diffDisplay'),
+      statusText: document.getElementById('statusText'),
+      resetBtn: document.getElementById('resetBtn'),
+      resetProgress: document.getElementById('resetProgress'),
+      stopBtn: document.getElementById('stopBtn'),
+      backBtn: document.getElementById('backBtn'),
+    };
+
+    let audioCtx = null;
+    let wakeLock = null;
+    let timerId = null;
+    let running = false;
+    let settings = null;
+    let state = null;
+    let resetHoldTimer = null;
+    let resetHoldStarted = 0;
+    let resetProgressTimer = null;
+    const HOLD_MS = 1200;
+
+    function parsePace(str) {
+      const clean = String(str).trim().replace(',', ':');
+      const parts = clean.split(':');
+      if (parts.length === 1) {
+        const min = Number(parts[0]);
+        if (!Number.isFinite(min) || min <= 0) throw new Error('Pace invalid');
+        return Math.round(min * 60);
+      }
+      const m = Number(parts[0]);
+      const s = Number(parts[1]);
+      if (!Number.isFinite(m) || !Number.isFinite(s) || m < 0 || s < 0 || s >= 60) throw new Error('Pace invalid');
+      const total = m * 60 + s;
+      if (total <= 0) throw new Error('Pace invalid');
+      return total;
+    }
+
+    function formatPace(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatTime(ms) {
+      if (!Number.isFinite(ms)) return '—';
+      const totalSec = ms / 1000;
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec - m * 60;
+      return `${m}:${s.toFixed(1).padStart(4, '0')}`;
+    }
+
+    function formatDiff(ms) {
+      if (!Number.isFinite(ms)) return 'Diferență: —';
+      const sign = ms >= 0 ? '+' : '-';
+      return `Diferență: ${sign}${Math.abs(ms / 1000).toFixed(1)} sec față de target`;
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem('pacebeep:prefs');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.pace) els.paceInput.value = p.pace;
+        if (p.distance) els.distanceInput.value = p.distance;
+        if (p.mode) els.modeSelect.value = p.mode;
+        if (p.vibration) els.vibrationSelect.value = p.vibration;
+      } catch (_) {}
+    }
+
+    function savePrefs() {
+      localStorage.setItem('pacebeep:prefs', JSON.stringify({
+        pace: els.paceInput.value,
+        distance: els.distanceInput.value,
+        mode: els.modeSelect.value,
+        vibration: els.vibrationSelect.value,
+      }));
+    }
+
+    async function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+    }
+
+    function beep(kind = 'normal') {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      let freq = 920;
+      let duration = 0.12;
+      let pattern = [0];
+      if (kind === 'finish1000') { freq = 520; duration = 0.16; pattern = [0, 0.19]; }
+      if (kind === 'lapStart') { freq = 1180; duration = 0.13; pattern = [0, 0.16, 0.32]; }
+      if (kind === 'countdown') { freq = 700; duration = 0.08; pattern = [0]; }
+
+      pattern.forEach(offset => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.frequency.value = freq;
+        o.type = 'sine';
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        const t = now + offset;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.75, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        o.start(t);
+        o.stop(t + duration + 0.02);
+      });
+
+      if (settings?.vibration && 'vibrate' in navigator) {
+        if (kind === 'lapStart') navigator.vibrate([90, 60, 90]);
+        else if (kind === 'finish1000') navigator.vibrate([140, 70, 140]);
+        else navigator.vibrate(80);
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          els.wakeStatus.textContent = 'Ecran activ: ON';
+          wakeLock.addEventListener('release', () => {
+            els.wakeStatus.textContent = 'Ecran activ: OFF';
+          });
+        } else {
+          els.wakeStatus.textContent = 'Ecran activ: indisponibil';
+        }
+      } catch (err) {
+        els.wakeStatus.textContent = 'Ecran activ: blocat';
+      }
+    }
+
+    async function releaseWakeLock() {
+      try { if (wakeLock) await wakeLock.release(); } catch (_) {}
+      wakeLock = null;
+      els.wakeStatus.textContent = 'Ecran activ: —';
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (running && document.visibilityState === 'visible') await requestWakeLock();
+    });
+
+    function readSettings() {
+      const paceSec = parsePace(els.paceInput.value);
+      const distance = Number(els.distanceInput.value);
+      if (!Number.isFinite(distance) || distance < 1000) throw new Error('Distanța trebuie să fie cel puțin 1000 m');
+      return {
+        paceSec,
+        paceLabel: formatPace(paceSec),
+        distance,
+        mode: els.modeSelect.value,
+        vibration: els.vibrationSelect.value === 'on',
+      };
+    }
+
+    function targetLapMs() {
+      return settings.paceSec * 1000 * settings.distance / 1000;
+    }
+
+    function initRunState(startAt) {
+      state = {
+        lap: 1,
+        lapStart: startAt,
+        nextDistance: 100,
+        nextTarget: startAt + settings.paceSec * 100, // sec/km * 100m = sec*100/1000; in ms => sec*100
+        pendingPaceSec: null,
+        lastLapMs: NaN,
+        pausedAfter1000: false,
+      };
+      updateDisplays();
+    }
+
+    function applyPendingPaceIfNeeded() {
+      if (state.pendingPaceSec) {
+        settings.paceSec = state.pendingPaceSec;
+        settings.paceLabel = formatPace(settings.paceSec);
+        state.pendingPaceSec = null;
+        els.paceInput.value = settings.paceLabel;
+        savePrefs();
+        updateDisplays();
+      }
+    }
+
+    function scheduleNextFromCurrentEvent(currentDistance, currentTarget) {
+      applyPendingPaceIfNeeded();
+      if (currentDistance < 1000) {
+        state.nextDistance = currentDistance + 100;
+        state.nextTarget = currentTarget + settings.paceSec * 100;
+        state.pausedAfter1000 = false;
+        return;
+      }
+      if (currentDistance === 1000) {
+        if (settings.mode === 'auto' && settings.distance > 1000) {
+          state.nextDistance = settings.distance;
+          state.nextTarget = currentTarget + settings.paceSec * (settings.distance - 1000);
+          state.pausedAfter1000 = false;
+        } else if (settings.mode === 'auto') {
+          finishAutoLap(currentTarget);
+        } else {
+          state.nextDistance = null;
+          state.nextTarget = Infinity;
+          state.pausedAfter1000 = true;
+          els.statusText.textContent = '1000 m. Ține apăsat reset la start.';
+        }
+        return;
+      }
+      if (currentDistance === settings.distance) {
+        finishAutoLap(currentTarget);
+      }
+    }
+
+    function finishAutoLap(targetTime) {
+      state.lastLapMs = targetTime - state.lapStart;
+      state.lap += 1;
+      state.lapStart = targetTime;
+      state.nextDistance = 100;
+      state.nextTarget = state.lapStart + settings.paceSec * 100;
+      state.pausedAfter1000 = false;
+      updateDisplays();
+    }
+
+    function tick() {
+      if (!running || !state) return;
+      const now = performance.now();
+      let guard = 0;
+      while (running && state.nextTarget <= now && guard < 5) {
+        const d = state.nextDistance;
+        const target = state.nextTarget;
+        if (d === 1000) {
+          beep('finish1000');
+          els.statusText.textContent = '1000 m';
+        } else if (d === settings.distance) {
+          beep('lapStart');
+          els.statusText.textContent = `Start tur ${state.lap + 1}`;
+        } else {
+          beep('normal');
+          els.statusText.textContent = `${Math.round(d)} m`;
+        }
+        scheduleNextFromCurrentEvent(d, target);
+        updateDisplays();
+        guard++;
+      }
+      timerId = requestAnimationFrame(tick);
+    }
+
+    async function countdownAndStart() {
+      settings = readSettings();
+      savePrefs();
+      await ensureAudio();
+      await requestWakeLock();
+      els.setup.classList.add('hidden');
+      els.run.classList.remove('hidden');
+      els.paceDisplay.textContent = settings.paceLabel;
+      els.lastLapDisplay.textContent = '—';
+      els.diffDisplay.textContent = 'Diferență: —';
+
+      els.countdown.classList.remove('hidden');
+      for (const val of ['3', '2', '1', 'Start']) {
+        els.countdown.textContent = val;
+        beep(val === 'Start' ? 'lapStart' : 'countdown');
+        await new Promise(r => setTimeout(r, val === 'Start' ? 450 : 700));
+      }
+      els.countdown.classList.add('hidden');
+      running = true;
+      const startAt = performance.now();
+      initRunState(startAt);
+      els.statusText.textContent = 'Start';
+      timerId = requestAnimationFrame(tick);
+    }
+
+    function updateDisplays() {
+      if (!settings || !state) return;
+      els.paceDisplay.textContent = settings.paceLabel;
+      els.lapDisplay.textContent = String(state.lap);
+      if (Number.isFinite(state.lastLapMs)) {
+        els.lastLapDisplay.textContent = formatTime(state.lastLapMs);
+        els.diffDisplay.textContent = formatDiff(state.lastLapMs - targetLapMs());
+      }
+    }
+
+    function manualResetLap() {
+      if (!running || !state) return;
+      const now = performance.now();
+      state.lastLapMs = now - state.lapStart;
+      state.lap += 1;
+      applyPendingPaceIfNeeded();
+      state.lapStart = now;
+      state.nextDistance = 100;
+      state.nextTarget = now + settings.paceSec * 100;
+      state.pausedAfter1000 = false;
+      beep('lapStart');
+      els.statusText.textContent = `Start tur ${state.lap}`;
+      updateDisplays();
+    }
+
+    async function stopRun(showSetup = false) {
+      running = false;
+      if (timerId) cancelAnimationFrame(timerId);
+      timerId = null;
+      clearResetHold();
+      await releaseWakeLock();
+      if (showSetup) {
+        els.run.classList.add('hidden');
+        els.setup.classList.remove('hidden');
+      } else {
+        els.statusText.textContent = 'Oprit';
+      }
+    }
+
+    function adjustPace(delta) {
+      if (!settings || !state) return;
+      const base = state.pendingPaceSec || settings.paceSec;
+      const next = Math.max(120, base + Number(delta));
+      state.pendingPaceSec = next;
+      els.paceDisplay.textContent = `${formatPace(next)}*`;
+      els.statusText.textContent = `Pace nou de la următorul beep: ${formatPace(next)}/km`;
+    }
+
+    function clearResetHold() {
+      if (resetHoldTimer) clearTimeout(resetHoldTimer);
+      if (resetProgressTimer) clearInterval(resetProgressTimer);
+      resetHoldTimer = null;
+      resetProgressTimer = null;
+      resetHoldStarted = 0;
+      els.resetProgress.style.width = '0%';
+    }
+
+    function beginResetHold(e) {
+      if (!running) return;
+      e.preventDefault();
+      clearResetHold();
+      resetHoldStarted = performance.now();
+      resetProgressTimer = setInterval(() => {
+        const pct = Math.min(100, ((performance.now() - resetHoldStarted) / HOLD_MS) * 100);
+        els.resetProgress.style.width = pct + '%';
+      }, 40);
+      resetHoldTimer = setTimeout(() => {
+        clearResetHold();
+        manualResetLap();
+      }, HOLD_MS);
+    }
+
+    els.startBtn.addEventListener('click', () => {
+      countdownAndStart().catch(err => alert(err.message || 'Nu pot porni aplicația.'));
+    });
+
+    document.querySelectorAll('.preset').forEach(btn => {
+      btn.addEventListener('click', () => { els.paceInput.value = btn.dataset.pace; savePrefs(); });
+    });
+
+    document.querySelectorAll('[data-adjust]').forEach(btn => {
+      btn.addEventListener('click', () => adjustPace(btn.dataset.adjust));
+    });
+
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => els.resetBtn.addEventListener(ev, beginResetHold, { passive: false }));
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => els.resetBtn.addEventListener(ev, clearResetHold));
+
+    els.stopBtn.addEventListener('click', () => stopRun(false));
+    els.backBtn.addEventListener('click', () => stopRun(true));
+
+    [els.paceInput, els.distanceInput, els.modeSelect, els.vibrationSelect].forEach(el => el.addEventListener('change', savePrefs));
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    loadPrefs();
+  </script>
+</body>
+</html>
